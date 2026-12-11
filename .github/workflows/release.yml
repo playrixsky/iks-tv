@@ -24,3 +24,14 @@ jobs:
           gh release delete "v$NAME" --yes --cleanup-tag 2>/dev/null || true
           gh release create "v$NAME" apk/IKS-TV.apk --latest --title "IKS TV $NAME" \
             --notes "IKS TV for Android phones, Firestick and Android TV boxes — by IKS Renew. Install guide: https://iksrenew.com/iks-tv"
+      # Website ko batao: wo khud GitHub se yeh release parh kar app ka version badal deti hai (apps mein "Update" aata hai).
+      # Website ki taraf kuch ghalat ho to bhi release kamyab rehti hai; Admin -> IKS TV App mein "Get version from GitHub now".
+      - name: Tell iksrenew.com about the new version
+        run: |
+          for i in 1 2 3; do
+            sleep 15
+            code=$(curl -s -o /tmp/sync.json -w "%{http_code}" -X POST https://iksrenew.com/api/app/release-sync || echo 000)
+            echo "try $i: HTTP $code $(cat /tmp/sync.json 2>/dev/null)"
+            [ "$code" = "200" ] && exit 0
+          done
+          echo "::warning::Website did not confirm the new version. Use Admin -> IKS TV App -> Get version from GitHub now."
